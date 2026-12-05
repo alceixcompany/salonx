@@ -60,6 +60,35 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     notFound();
   }
 
+  // SEO: Service + BreadcrumbList şeması (görünmez) (ALCEIX)
+  const serviceUrl = 'https://salonxl.com.tr/hizmetlerimiz/' + slug;
+  const serviceJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: service.title,
+      serviceType: service.title,
+      description: service.description,
+      url: serviceUrl,
+      areaServed: { '@type': 'Place', name: 'Güngören, İstanbul' },
+      provider: { '@type': 'HairSalon', name: 'Salon XL', url: 'https://salonxl.com.tr' },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: service.title,
+        itemListElement: service.items.map((item) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: item } })),
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://salonxl.com.tr' },
+        { '@type': 'ListItem', position: 2, name: 'Hizmetlerimiz', item: 'https://salonxl.com.tr/hizmetlerimiz' },
+        { '@type': 'ListItem', position: 3, name: service.title, item: serviceUrl },
+      ],
+    },
+  ];
+
   return (
     <div className="page-flow min-h-screen bg-[var(--lale-emerald-deep)]">
       <PageHero
@@ -106,6 +135,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
           </div>
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd).replace(/</g, '\\u003c') }}
+      />
     </div>
   );
 }
